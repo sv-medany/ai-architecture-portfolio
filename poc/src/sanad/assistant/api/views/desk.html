@@ -16,6 +16,7 @@ ol li i{grid-row:1/3;align-self:center;width:26px;height:26px;border-radius:50%;
 li.ok{background:var(--mint)}li.ok i{background:var(--brand)}li.bad{background:#fbe3e0}li.bad i{background:var(--bad)}li.bad small{color:var(--bad);font-weight:600}
 .pill{padding:3px 12px;border-radius:99px;font-weight:600;font-size:13px;background:var(--mint);color:var(--brand)}.pill.rejected{background:#fbe3e0;color:var(--bad)}
 #files{display:flex;flex-wrap:wrap;gap:8px}#files button{padding:3px 10px;font-size:13px;border-radius:99px}#files .new{border-color:var(--brand);background:var(--mint)}
+#reviews{grid-column:1/-1}.review{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px}.review p{white-space:pre-wrap;overflow-wrap:anywhere}.review .from{font-size:13px;color:var(--soft)}.review details{font-size:13px}.review select,.review input{padding:6px 10px;font-size:14px;background:#fff;border:1px solid #a9b8b1;border-radius:8px}
 @media(max-width:760px){main{grid-template-columns:1fr}}
 </style>
 </head>
@@ -33,6 +34,7 @@ li.ok{background:var(--mint)}li.ok i{background:var(--brand)}li.bad{background:#
       <div class="row"><button class="main" id="publish">Publish</button><p id="message" class="error" role="alert"></p></div>
       <h2>Published</h2><div id="files"></div><p class="soft" id="last"></p></section>
     <section aria-live="polite"><div class="row"><h2 style="flex:1">What the ingestion worker did</h2><span id="state" class="pill" hidden></span></div><ol id="steps"></ol><p class="soft" id="note"></p></section>
+    <section id="reviews"><div class="row"><h2 style="flex:1">Answers to review</h2><span id="waiting" class="pill"></span></div><p class="soft">From customers who said an answer didn't help, and from the nightly judge. A reviewed mistake becomes a test for every later version.</p><div id="review-list" style="display:grid;gap:10px"></div><p id="reviewed" class="soft" role="status"></p></section>
   </main>
 </div>
 <script src="desk.js"></script>

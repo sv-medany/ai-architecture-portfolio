@@ -7,8 +7,9 @@ class SqlTurnRepository(TurnRepository):
     def __init__(self, database: Database):
         self.database = database
 
-    def add(self, conversation: str, customer_id: str, turn: Turn) -> None:
-        self.database.write("INSERT INTO turn (customer_id, conversation_id, question, answer) VALUES (?, ?, ?, ?)", customer_id, conversation, turn.question, turn.answer)
+    def add(self, conversation: str, customer_id: str, turn: Turn) -> int:
+        return self.database.read("INSERT INTO turn (customer_id, conversation_id, question, answer, evidence) VALUES (?, ?, ?, ?, ?) RETURNING id",
+                                  customer_id, conversation, turn.question, turn.answer, turn.evidence)[0][0]
 
     def latest(self, conversation: str, customer_id: str, limit: int) -> list[Turn]:
         rows = self.database.read("SELECT question, answer FROM turn WHERE customer_id = ? AND conversation_id = ? ORDER BY id DESC LIMIT ?", customer_id, conversation, limit)

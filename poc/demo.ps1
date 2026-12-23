@@ -1,6 +1,6 @@
 # Runs the whole system with one command. Needs Docker Desktop, and Ollama unless you use -Offline.
 #   .\demo.ps1 up [-Offline]     start everything and open the pages
-#   .\demo.ps1 play [stage ...]  play the demo, one Enter per stage. Stages: system dates router policy campaign customers release
+#   .\demo.ps1 play [stage ...]  play the demo, one Enter per stage. Stages: system dates router policy campaign customers feedback release
 #   .\demo.ps1 check             play the demo without stopping, then run every automated test
 #   .\demo.ps1 publish <file>    publish a policy document while customers are chatting
 #   .\demo.ps1 withdraw <name>   take a policy document away again
@@ -38,6 +38,7 @@ function Start-Everything {
     Invoke-Compose run --rm history
     # Only now, because a job without history would publish empty lists
     Invoke-Compose exec airflow airflow dags unpause nightly_personalization
+    Invoke-Compose exec airflow airflow dags unpause nightly_grading
     Write-Host ""
     Write-Host "Shop            http://localhost:8080"
     Write-Host "Customer groups http://localhost:8080/customers.html"

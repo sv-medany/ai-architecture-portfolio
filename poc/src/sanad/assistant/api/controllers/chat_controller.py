@@ -10,4 +10,4 @@ class ChatController:
 
     def reply(self, request: ChatRequest, customer_id: str) -> ChatResponse:
         reply = self.assistant.chat(request.message, ChatContext(customer_id, request.conversation, today_in_riyadh()))
-        return ChatResponse(answer=reply.answer, trace=TraceView.model_validate(reply.trace))
+        return ChatResponse(answer=reply.answer, turn=reply.turn, trace=TraceView.model_validate(reply.trace))

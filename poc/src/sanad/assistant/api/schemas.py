@@ -1,6 +1,8 @@
 """What the API accepts and returns."""
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..domain.models import Cause
+
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
@@ -21,12 +23,45 @@ class TraceView(BaseModel):
     deadlines: list[str]
     model: str | None
     problems: list[str]
+    steps: dict[str, int]
     ms: int
 
 
 class ChatResponse(BaseModel):
     answer: str
+    turn: int
     trace: TraceView
+
+
+class Rating(BaseModel):
+    turn: int
+    helpful: bool
+
+
+class ReviewView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    turn: int
+    question: str
+    answer: str
+    evidence: str
+    found_by: str
+    detail: str
+
+
+class ReviewsView(BaseModel):
+    causes: list[str] = [cause.value for cause in Cause]
+    waiting: list[ReviewView]
+
+
+class ReviewDecision(BaseModel):
+    cause: Cause
+    source: str = Field(default="", max_length=80)
+    must_say: str = Field(default="", max_length=80)
+
+
+class ReviewResult(BaseModel):
+    became_a_test: bool
 
 
 class IngestionStepView(BaseModel):

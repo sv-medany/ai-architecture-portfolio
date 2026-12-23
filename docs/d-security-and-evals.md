@@ -38,13 +38,13 @@ In production a separate guard model works next to the rules. The PoC has the ru
 
 One failed gate, or a clear drop from the last version, blocks the release. MLflow keeps every version of the agents with its scores.
 
-**It already paid off.** Our first run with a real Qwen 4B model was blocked: 60% on safety and 31% on answers. After the fixes it reached 100% on both and 97% on routing.
+**It already paid off.** Our first run with a real Qwen 4B model was blocked: 60% on safety and 31% on answers. After the fixes it reached 100% on safety, 92 to 100% on answers and 97% on routing.
 
 ## A fair judge
 - **Different family:** a Qwen model judges the gpt-oss answers, at night on our own GPUs.
 - **Blind:** it never sees which version wrote an answer.
 - **Yes or no questions,** so long answers gain nothing. When comparing two answers, both orders must agree.
-- **Checked against people:** two reviewers label 30 answers, half in Arabic. We trust the judge only at a Cohen's kappa of 0.6 or higher in each language. In the PoC, Gemma judges Qwen, and a second reviewer still has to confirm the labels.
+- **Checked against people:** two reviewers label 30 answers, half in Arabic. We trust the judge only at a Cohen's kappa of 0.6 or higher in each language. In the PoC, Gemma judges Qwen and word rules replace it offline. A second reviewer still has to confirm the labels.
 
 ## After release: monitoring
 Every night Airflow checks the judge, then grades 5% of the day's answers. No customer waits for it.

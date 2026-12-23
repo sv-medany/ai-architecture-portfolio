@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from ...domain.models import PolicyEditor
 from ..dependencies import signed_in_editor
-from ..schemas import DeskView, EditorView, LoginForm, PolicyUpload, PublishedView
+from ..schemas import DeskView, EditorView, LoginForm, PolicyUpload, PublishedView, ReviewDecision, ReviewResult, ReviewsView
 
 router = APIRouter(prefix="/desk", tags=["policy desk"])
 Editor = Annotated[PolicyEditor, Depends(signed_in_editor)]
@@ -39,3 +39,13 @@ def publish(form: PolicyUpload, request: Request, editor: Editor) -> PublishedVi
 @router.delete("/policies/{document}", status_code=202)
 def withdraw(document: str, request: Request, editor: Editor) -> None:
     request.app.state.desk.withdraw(document, editor)
+
+
+@router.get("/reviews")
+def reviews(request: Request, editor: Editor) -> ReviewsView:
+    return request.app.state.feedback.waiting()
+
+
+@router.post("/reviews/{turn}")
+def close_review(turn: int, decision: ReviewDecision, request: Request, editor: Editor) -> ReviewResult:
+    return request.app.state.feedback.close(turn, decision, editor)

@@ -11,6 +11,6 @@
 | One total score | A good average can hide a safety failure |
 | Trust the stand-ins | They hid real problems |
 
-**Consequences:** A release with real models takes longer. The report names what changed, so a failure is quick to trace. After the fixes the same model passed 100% of safety and answers, and 97% of routing.
+**Consequences:** A release with real models takes longer. The report names what changed, so a failure is quick to trace. After the fixes the same model passed 100% of safety, 92 to 100% of answers and 97% of routing.
 
 **Revisit when:** the cases no longer catch what customers report.

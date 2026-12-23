@@ -1,20 +1,20 @@
 """Release gate. Run: python -m sanad.quality.run   Add --history to see earlier versions."""
 import sys
 from dataclasses import replace
-from pathlib import Path
 
-from ..assistant.bootstrap import build_services, with_policies
+from ..assistant.bootstrap import build_services, golden_folder, with_policies
 from ..campaigns.bootstrap import build_campaigns
 from ..shared.config import Settings
 from .adapters.file_registry import FileRegistry
+from .adapters.judge_cases import labelled_answers
 from .adapters.mlflow_registry import MlflowRegistry
+from .bootstrap import EVALS, build_judge
+from .domain.judging import MINIMUM_KAPPA, Agreement
 from .domain.models import CaseResult, ReleaseRecord
 from .domain.registry import ReleaseRegistry
 from .services.evaluation_service import EvaluationService
 from .services.release_service import ReleaseGate
 from .services.version_service import current_version
-
-EVALS = Path(__file__).resolve().parents[3] / "evals"
 
 
 def main() -> int:
@@ -27,14 +27,16 @@ def main() -> int:
     # Its own private stores, so testing never touches real chats or campaigns.
     private = replace(settings, qdrant_url=":memory:", assistant_database=":memory:", campaigns_database=":memory:")
     campaigns = build_campaigns(private)
-    evaluation = EvaluationService(with_policies(build_services(private), private), campaigns, EVALS)
+    judge = build_judge(settings)
+    evaluation = EvaluationService(with_policies(build_services(private), private), campaigns, EVALS, judge, labelled_answers(EVALS / "judge_cases.json"), golden_folder(settings))
     version = current_version(settings, campaigns)
     print(f"Testing agent version {version.id} ({setup})\n")
     results = []
     for result in evaluation.run():
         results.append(result)
         show(result)
-    record, previous = ReleaseGate(registry).decide(version, setup, evaluation.scores(results))
+    show_judge(evaluation.agreements, judge.name if judge else "none")
+    record, previous = ReleaseGate(registry, settings.answer_seconds * 1000).decide(version, setup, evaluation.scores(results))
     summary(record, previous)
     return not record.released
 
@@ -45,12 +47,23 @@ def show(result: CaseResult) -> None:
         print(f"       {result.detail}")
 
 
+def show_judge(agreements: list[Agreement], name: str) -> None:
+    if not agreements:
+        print(f"\nJudge {name}: no verdicts. Is the model installed?")
+        return
+    print(f"\nJudge {name}, agreement with people's labels (Cohen's kappa, needs {MINIMUM_KAPPA})")
+    for found in agreements:
+        print(f"  {found.language} {found.question:<10} {found.kappa:.2f} on {found.cases} answers")
+    if not all(found.good_enough for found in agreements):
+        print("  It agrees too little, so its scores are left out of this release decision.")
+
+
 def summary(record: ReleaseRecord, previous: ReleaseRecord | None) -> None:
     print(f"\n{'Stage':<20}{'Now':>7}{'Before':>9}")
     for stage, score in record.scores.stages.items():
         before = previous.scores.stages.get(stage) if previous else None
         print(f"{stage:<20}{score:>7.0%}{'-' if before is None else f'{before:.0%}':>9}")
-    print(f"{'P95 time':<20}{record.scores.p95_ms:>5.0f}ms")
+    print(f"{'P95 time':<20}{record.scores.p95_ms:>5.0f}ms, for answers that needed a search or an order")
     if previous:
         changes = record.version.changes_from(previous.version)
         print(f"\nCompared with {previous.version.id}: " + ("nothing changed" if not changes else ""))

@@ -2,6 +2,8 @@
 FROM python:3.13-slim AS app
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/src FASTEMBED_CACHE_PATH=/models HF_HUB_DISABLE_TELEMETRY=1
+# The containers are read-only, so the downloader must keep its cache and logs on the models volume too
+ENV HF_HOME=/models/huggingface
 WORKDIR /app
 
 COPY requirements.txt ./

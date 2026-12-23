@@ -28,4 +28,4 @@ class RetrievalService:
         by_meaning = self.index.nearest(self.embedder.embed_question(question), language, date, self.embedder.name, self.wide, name, self.embedder.minimum_similarity)
         order = rrf([[c.id for c in by_meaning], bm25(question, allowed)[: self.wide]])[: self.wide]
         by_id = {c.id: c for c in allowed}
-        return [by_id[found] for found in order], allowed
+        return [by_id[found] for found in order if found in by_id], allowed      # a new index may go live between the two searches

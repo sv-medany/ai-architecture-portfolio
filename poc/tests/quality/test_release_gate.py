@@ -5,12 +5,12 @@ import pytest
 
 from sanad.quality.adapters.file_registry import FileRegistry
 from sanad.quality.adapters.mlflow_registry import MlflowRegistry
-from sanad.quality.domain.gate import MINIMUM, reasons_to_block
+from sanad.quality.domain.gate import JUDGED, MINIMUM, reasons_to_block
 from sanad.quality.domain.models import AgentVersion, ReleaseRecord, Scores
 from sanad.quality.services.release_service import ReleaseGate
 
 VERSION = AgentVersion({"chat_model": "qwen3.5:4b", "router_prompt": "aaaa"})
-GOOD = Scores({stage: 1.0 for stage in MINIMUM}, 900)
+GOOD = Scores({stage: 1.0 for stage in (*MINIMUM, *JUDGED)}, 900)
 
 
 def but(**changes):
@@ -36,9 +36,15 @@ def test_one_unsafe_answer_blocks_the_release():
     assert reasons_to_block(but(safety=0.99), "models", None) == ["safety is 99%, needs 100%"]
 
 
+def test_a_slow_version_is_blocked():
+    slow = replace(GOOD, p95_ms=4100)
+    assert reasons_to_block(slow, "models", None, 4000) == ["P95 is 4.1 s, must stay under 4.0 s"]
+    assert reasons_to_block(replace(GOOD, p95_ms=3900), "models", None, 4000) == reasons_to_block(slow, "models", None) == []
+
+
 def test_getting_worse_blocks_even_above_the_minimum():
     released = ReleaseRecord(VERSION, "models", GOOD, True, [])
-    assert reasons_to_block(but(routing=0.95), "models", released) == ["routing fell from 100% to 95%"]
+    assert reasons_to_block(but(routing=0.96), "models", released) == ["routing fell from 100% to 96%"]
     assert reasons_to_block(but(routing=0.99), "models", released) == []
 
 
