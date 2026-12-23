@@ -11,3 +11,12 @@ Sanad is an AI platform for a fictional Saudi online store. It answers return qu
 | Diagrams, editable `.drawio` with PNG and SVG | [C1 Context](diagrams/c1-context.png), [C2 Deployment](diagrams/c2-deployment.png), [C3 Dual Path](diagrams/c3-assistant-dual-path.png) |
 | Demo video, 4:57 | [capstone/demo-video.mp4](capstone/demo-video.mp4) ([download](https://github.com/sv-medany/ai-architecture-portfolio/raw/main/capstone/demo-video.mp4)) |
 | Runnable PoC with 84 eval cases | [Code repository](https://github.com/sv-medany/ai-arch-capstone), [how to run it](poc/README.md) |
+
+## Repository structure
+- `capstone/`: the architecture document, slides and demo video
+- `diagrams/`: architecture diagrams and source files
+- `docs/`: sections [A](docs/a-framing.md), [B](docs/b-architecture.md), [C](docs/c-data-and-capacity.md), [D](docs/d-security-and-evals.md) and [E](docs/e-agent-hooks.md) of the document, as text
+- `adr/`: Architecture Decision Records
+- `poc/`: link to the code and how to run it
+- `mini-assignments/`: short design assignments
+  - [01-marketing-ai-automation](mini-assignments/01-marketing-ai-automation/): Marketing automation with AI & agents
