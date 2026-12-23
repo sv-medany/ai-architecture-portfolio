@@ -8,7 +8,7 @@
 - **Model pinning:** each vector stores its exact embedding model. A new model means a new index.
 
 ## Finding the right clause
-The Intent Router runs first, so off-topic questions never reach the search. Below 0.6 confidence Sanad asks back. Then we search by meaning and by exact words, merge both with RRF, re-rank the best 20 with a cross-encoder and keep 5. Each model has its own minimum score, measured on our test questions: 0.15 for this cross-encoder. Weaker matches are dropped. With nothing left, Sanad says so and offers a person.
+The Intent Router runs first, so off-topic questions never reach the search. Below 0.6 confidence Sanad asks back. Then we search by meaning and by exact words, merge both with RRF, re-rank the best 20 with a cross-encoder and keep 5. Matches under a measured minimum score (0.15) are dropped. With nothing left, Sanad says so and offers a person.
 
 ## Long conversations
 Store everything, send little. PostgreSQL keeps every turn for 90 days.
@@ -59,6 +59,6 @@ Everything aims for 70% load. **Copies:** PostgreSQL and Redis have a standby, Q
 
 **The real limit is speed.** At three answers each takes 3 s; at sixteen, 12 s. One node carries 14% of peak and three carry 42%. Everyone else sees the policy text.
 
-**Cost:** Groq is about $549 a month. One GPU node running all month is $3,650. Three nodes for a 12-hour sale are $180. The $5 per node-hour is assumed. A load test replaces these estimates: [capacity plan](capacity-plan.md).
+**Cost:** Groq is about $549 a month. One GPU node running all month is $3,650. The $5 per node-hour is assumed. A load test replaces these estimates: [capacity plan](capacity-plan.md).
 
 

@@ -8,6 +8,8 @@ A Saudi online store answers return questions by hand, in Arabic and English. Ev
 | Customer satisfaction (CSAT) | 60% | 80% |
 | Questions solved without a person | None; all handled by hand | 70% |
 
+**How we measure:** CSAT is one question after each chat. Solved means nobody took over and the customer didn't ask again within 7 days.
+
 **Not a goal:** fewer refunds. Sanad explains the policy. A person decides, and Commerce Core pays.
 
 The store is fictional. Assumptions to confirm: 50 users at once, 100 in Ramadan and sales, 300,000 chat turns a month.
@@ -44,7 +46,7 @@ The store is fictional. Assumptions to confirm: 50 users at once, 100 in Ramadan
 | [10](../adr/0010-no-release-without-the-same-tests.md) | No version goes live without passing the same tests | Slower releases |
 
 ## Review board and PDPL checklist
-Saudi Personal Data Protection Law (PDPL). A design checklist, not legal advice. Every row closes before launch.
+The Personal Data Protection Law (PDPL). Not legal advice. Every row closes before launch.
 
 | Item | What we do | Owner |
 |---|---|---|
