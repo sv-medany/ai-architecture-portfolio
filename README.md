@@ -6,7 +6,7 @@ Sanad is an AI platform for a fictional Saudi online store. It answers return an
 | Deliverable | Where |
 |---|---|
 | Architecture document, 8 pages, sections A to E | [capstone/architecture-document.pdf](capstone/architecture-document.pdf) |
-| Walkthrough slides, 10 slides | [capstone/walkthrough-slides.pdf](capstone/walkthrough-slides.pdf) |
+| Walkthrough slides, 10 slides | [capstone/walkthrough-slides.pdf](capstone/walkthrough-slides.pdf), or [PowerPoint with the demo inside](capstone/walkthrough-slides.pptx) |
 | Editable diagrams, `.drawio` with PNG and SVG | [diagrams/](diagrams/): [C1 Context](diagrams/c1-context.png), [C2 Deployment](diagrams/c2-deployment.png), [C3 Dual Path](diagrams/c3-assistant-dual-path.png) |
 | Runnable proof of concept, with 84 eval cases | [poc/](poc/) |
 | Demo video, 3 to 5 minutes | Link to be added |
