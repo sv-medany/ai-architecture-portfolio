@@ -2,7 +2,7 @@
 
 ![C1 Context. Everything except WhatsApp and SMS stays inside Saudi Arabia.](../diagrams/c1-context.svg)
 
-![C2 Containers. Orange is new, purple has a Phase 2 agent, white already exists.](../diagrams/c2-containers.svg "wide")
+![C2 Deployment. Orange is new, purple has a Phase 2 agent, white already exists.](../diagrams/c2-deployment.svg "wide")
 
 ![C3 Dual path. Policies are prepared offline, so customers only wait for the bottom half.](../diagrams/c3-assistant-dual-path.svg "wide")
 

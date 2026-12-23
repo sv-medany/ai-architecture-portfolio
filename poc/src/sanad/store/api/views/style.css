@@ -1,0 +1,31 @@
+:root{--ink:#14231e;--soft:#5c6b65;--line:#dbe3de;--paper:#fff;--ground:#eef3f0;--brand:#0b6e55;--brand-soft:#dcefe8;--wait:#a35a00;--wait-soft:#fdeed7;--bad:#a82a2a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--brand)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #7cc4ad;outline-offset:2px}
+input,select{border:1px solid #a9b8b1;border-radius:8px;padding:9px 12px;background:var(--paper)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#e6ebe8;color:var(--soft);white-space:nowrap}
+.pill.live{background:var(--brand-soft);color:var(--brand)}.pill.waiting_for_lead{background:var(--wait-soft);color:var(--wait)}
+.soft{color:var(--soft)}
+
+header{background:var(--paper);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:22px;flex:1}header a{color:var(--brand)}
+main{max-width:1120px;margin:auto;padding:28px;display:grid;gap:24px}
+#offers{display:grid;gap:12px}.offer{background:var(--brand);color:#fff;border-radius:18px;padding:26px 30px;display:grid;grid-template-columns:auto 1fr;gap:6px 26px;align-items:center;animation:arrive .5s ease-out}
+.offer b{font-size:46px;line-height:1;grid-row:span 2}.offer p{font-size:18px}@keyframes arrive{from{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.offer{animation:none}}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;position:relative}
+.card .picture{font-size:54px;background:var(--ground);border-radius:12px;text-align:center;padding:16px}.card h3{font-size:16px}
+.card .price{font-size:20px;font-weight:700}.card .price s{font-size:14px;font-weight:400;color:var(--soft);margin-inline-end:8px}.card .off{position:absolute;top:28px;inset-inline-end:28px;background:var(--brand);color:#fff;border-radius:99px;padding:2px 10px;font-weight:700}
+.row{display:flex;gap:8px}.row button{flex:1;padding:5px 8px;font-size:13px}#note{position:fixed;left:24px;bottom:24px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 18px}
+#ask{position:fixed;inset-inline-end:24px;bottom:24px;border-radius:99px;padding:14px 22px;box-shadow:0 8px 24px #14231e33}
+#chat{position:fixed;inset-inline-end:24px;bottom:90px;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100vh - 130px));border:0;border-radius:18px;box-shadow:0 16px 50px #14231e44;background:#fff}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px}.panel h2{font-size:17px}.services{display:flex;flex-wrap:wrap;gap:10px}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600;border:0}.pill.rejected,.pill.down{background:#fbe3e3;color:var(--bad)}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.group{border-top:6px solid var(--c);background:var(--ground);border-radius:12px;padding:16px;display:grid;gap:4px}.group b{font-size:34px;line-height:1.1}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:end}.ladder div{background:var(--brand);color:#fff;border-radius:12px;padding:16px;display:grid;gap:4px;align-content:start}.ladder div:nth-child(1){min-height:110px;opacity:.65}.ladder div:nth-child(2){min-height:145px;opacity:.82}.ladder div:nth-child(3){min-height:180px}.ladder b{font-size:20px}
+#map{width:100%;height:auto}#map text{font-size:12px;fill:var(--soft)}@media(max-width:800px){.groups,.ladder{grid-template-columns:1fr 1fr}}
