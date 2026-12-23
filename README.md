@@ -10,4 +10,4 @@ Sanad is an AI platform for a fictional Saudi online store. It answers return qu
 | Walkthrough slides | [capstone/walkthrough-slides.pdf](capstone/walkthrough-slides.pdf), [PowerPoint with the video](capstone/walkthrough-slides.pptx) |
 | Diagrams, editable `.drawio` with PNG and SVG | [C1 Context](diagrams/c1-context.png), [C2 Deployment](diagrams/c2-deployment.png), [C3 Dual Path](diagrams/c3-assistant-dual-path.png) |
 | Demo video, 4:57 | [capstone/demo-video.mp4](capstone/demo-video.mp4) ([download](https://github.com/sv-medany/ai-architecture-portfolio/raw/main/capstone/demo-video.mp4)) |
-| Runnable PoC with 84 eval cases | [github.com/sv-medany/ai-arch-capstone](https://github.com/sv-medany/ai-arch-capstone) |
+| Runnable PoC with 84 eval cases | [Code repository](https://github.com/sv-medany/ai-arch-capstone), [how to run it](poc/README.md) |
