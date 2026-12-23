@@ -1,0 +1,7 @@
+[
+  {"question": "Can I return headphones?", "language": "en", "must_find": "Headphones"},
+  {"question": "Can SKU-4471 be returned?", "language": "en", "must_find": "SKU-4471"},
+  {"question": "My item arrived broken", "language": "en", "must_find": "broken"},
+  {"question": "ممكن أرجع السماعات؟", "language": "ar", "must_find": "السماعات"},
+  {"question": "أرجع الشاحن SKU-4471", "language": "ar", "must_find": "SKU-4471"}
+]

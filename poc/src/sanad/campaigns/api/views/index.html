@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad campaigns</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login" hidden>
+  <form>
+    <div><h1>Sanad campaigns</h1><p class="soft">For category managers and marketing leads</p></div>
+    <label>Name <input id="username" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="login-error" role="alert"></p>
+    <button class="main">Sign in</button>
+  </form>
+</div>
+<div id="app" hidden>
+  <header><h1>Sanad campaigns</h1><span id="who"></span><button id="logout">Sign out</button></header>
+  <nav id="list" aria-label="Campaigns"></nav>
+  <main id="talk">
+    <div id="messages" aria-live="polite"></div>
+    <div id="say"><div id="ideas"></div><form><input id="text" dir="auto" maxlength="1000" autocomplete="off" placeholder="Describe the campaign, or ask for a change" aria-label="Message to the agent" required><button class="main">Send</button></form></div>
+  </main>
+  <aside id="draft" aria-label="Current draft"></aside>
+</div>
+<script src="portal.js"></script>
+</body>
+</html>

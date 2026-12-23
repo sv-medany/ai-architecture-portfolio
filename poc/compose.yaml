@@ -1,0 +1,248 @@
+# The whole Sanad proof of concept. Start it with demo.ps1, or: docker compose up -d --build --wait
+name: sanad
+
+x-sanad: &sanad
+  image: sanad-poc
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 30
+  start_period: 10s
+
+x-models: &models
+  SANAD_MODE: ${SANAD_MODE:-ollama}
+  SANAD_OLLAMA_URL: ${SANAD_OLLAMA_URL:-http://host.docker.internal:11434}
+  SANAD_CHAT_MODEL: ${SANAD_CHAT_MODEL:-qwen3.5:4b}
+  SANAD_EMBEDDING_MODEL: ${SANAD_EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+
+x-assistant: &assistant
+  <<: *models
+  SANAD_ASSISTANT_DATABASE: postgresql://assistant:${ASSISTANT_DB_PASSWORD:?copy .env.example to .env}@postgres/assistant
+  SANAD_QDRANT_URL: http://qdrant:6333
+  SANAD_SECRET: ${ASSISTANT_SECRET:?}
+  SANAD_DEMO_PASSWORD: ${SANAD_DEMO_PASSWORD:-sanad-demo}
+
+x-personalization: &personalization
+  SANAD_KAFKA_SERVERS: kafka:9092
+  SANAD_CLICKHOUSE_URL: http://sanad:${CLICKHOUSE_PASSWORD:?}@clickhouse:8123/customers
+  SANAD_REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379/0
+  SANAD_QDRANT_URL: http://qdrant:6333
+  SANAD_STORE_KEY: ${STORE_KEY:?}
+
+services:
+  # Customer assistant: answers questions, and a separate worker that loads policies
+  assistant:
+    <<: *sanad
+    build: {context: ., target: app}
+    command: uvicorn --factory sanad.assistant.api.app:create_app --host 0.0.0.0 --port 8000
+    environment: *assistant
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [policies:/app/data, models:/models]
+    networks: [customer, web]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: {postgres: {condition: service_healthy}, qdrant: {condition: service_healthy}}
+    healthcheck: {<<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]}
+
+  ingestion-worker:
+    <<: *sanad
+    command: python -m sanad.assistant.worker
+    environment: *assistant
+    volumes: [policies:/app/data]
+    networks: [customer]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: {assistant: {condition: service_healthy}}
+
+  # Campaign agent and staff portal: its own database, secret and network
+  campaigns:
+    <<: *sanad
+    command: uvicorn --factory sanad.campaigns.api.app:create_app --host 0.0.0.0 --port 8001
+    environment:
+      <<: *models
+      SANAD_CAMPAIGNS_DATABASE: postgresql://campaigns:${CAMPAIGNS_DB_PASSWORD:?}@postgres/campaigns
+      SANAD_SECRET: ${CAMPAIGNS_SECRET:?}
+      SANAD_STORE_KEY: ${STORE_KEY:?}
+      SANAD_DEMO_PASSWORD: ${SANAD_DEMO_PASSWORD:-sanad-demo}
+    ports: ["127.0.0.1:8001:8001"]
+    networks: [staff, web]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: {postgres: {condition: service_healthy}, assistant: {condition: service_healthy}}
+    healthcheck: {<<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8001/health')"]}
+
+  # Personalization: the API, the stream reader and four months of made-up history
+  personalization:
+    <<: *sanad
+    command: uvicorn --factory sanad.personalization.api.app:create_app --host 0.0.0.0 --port 8002
+    environment: *personalization
+    networks: [analytics, web]
+    depends_on: &stores
+      assistant: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      qdrant: {condition: service_healthy}
+    healthcheck: {<<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8002/health')"]}
+
+  event-worker:
+    <<: *sanad
+    command: python -m sanad.personalization.worker
+    environment: *personalization
+    networks: [analytics]
+    depends_on: *stores
+
+  history:
+    <<: *sanad
+    command: python -m sanad.personalization.simulate
+    restart: "no"
+    profiles: [tools]                # started by hand: docker compose run --rm history
+    environment: *personalization
+    networks: [analytics]
+    depends_on: {personalization: {condition: service_healthy}, event-worker: {condition: service_started}}
+
+  # Plays the story in demo/ from outside, through the same APIs as the pages
+  demo:
+    <<: *sanad
+    command: python -m demo.play
+    profiles: [tools]
+    restart: "no"
+    environment:
+      <<: *models
+      DEMO_ASSISTANT: http://assistant:8000
+      DEMO_CAMPAIGNS: http://campaigns:8001
+      DEMO_STORE: http://store:8080
+      DEMO_AIRFLOW: http://airflow:8080
+      SANAD_DEMO_PASSWORD: ${SANAD_DEMO_PASSWORD:-sanad-demo}
+      SANAD_MLFLOW_URL: http://mlflow:5000
+    volumes: [policies:/app/data, models:/models]
+    networks: [web]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  tests:
+    <<: *sanad
+    build: {context: ., target: tests}
+    image: sanad-tests
+    command: pytest -q -p no:cacheprovider
+    profiles: [tools]
+    restart: "no"
+    environment: {SANAD_TEST_POSTGRES: "postgresql://postgres:${POSTGRES_PASSWORD:?}@postgres"}
+    networks: [customer, analytics, web]
+    depends_on: {postgres: {condition: service_healthy}}
+
+  # Demo shop: only talks to the other services over HTTP
+  store:
+    <<: *sanad
+    command: uvicorn --factory sanad.store.api.app:create_app --host 0.0.0.0 --port 8080
+    environment:
+      SANAD_MODE: ${SANAD_MODE:-ollama}
+      SANAD_OLLAMA_URL: ${SANAD_OLLAMA_URL:-http://host.docker.internal:11434}
+      SANAD_ASSISTANT_URL: http://assistant:8000
+      SANAD_CAMPAIGNS_URL: http://campaigns:8001
+      SANAD_PERSONALIZATION_URL: http://personalization:8002
+      SANAD_STORE_KEY: ${STORE_KEY:?}
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [web]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: {campaigns: {condition: service_healthy}, personalization: {condition: service_healthy}}
+    healthcheck: {<<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/health')"]}
+
+  # Runs the nightly job
+  airflow:
+    build: {context: ., dockerfile: deploy/airflow/Dockerfile}
+    image: sanad-airflow
+    restart: unless-stopped
+    command: standalone
+    environment:
+      <<: *personalization
+      PYTHONPATH: /app/src
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"       # demo only, and the port is open to this computer only
+      AIRFLOW__API__WORKERS: "1"
+    volumes: ["./airflow/dags:/opt/airflow/dags:ro"]
+    ports: ["127.0.0.1:8088:8080"]
+    networks: [analytics, web]
+    depends_on: *stores
+    healthcheck: {<<: *health, interval: 10s, start_period: 60s, test: ["CMD", "curl", "-fs", "http://localhost:8080/api/v2/version"]}
+
+  # Keeps every tested agent version and its scores
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    restart: unless-stopped
+    command: mlflow server --host 0.0.0.0 --port 5000 --workers 1 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts
+    environment: {MLFLOW_DISABLE_TELEMETRY: "true", MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false", MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow:5000,localhost:5000,127.0.0.1:5000"}
+    volumes: [mlflow:/mlflow]
+    ports: ["127.0.0.1:5000:5000"]
+    networks: [web]
+    healthcheck: {<<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]}
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD:?}
+      CAMPAIGNS_DB_PASSWORD: ${CAMPAIGNS_DB_PASSWORD:?}
+    volumes: ["postgres:/var/lib/postgresql/data", "./deploy/postgres:/docker-entrypoint-initdb.d:ro"]
+    networks: [customer, staff]
+    healthcheck: {<<: *health, test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]}
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    restart: unless-stopped
+    environment: {QDRANT__TELEMETRY_DISABLED: "true"}
+    volumes: [qdrant:/qdrant/storage]
+    networks: [customer, analytics]
+    healthcheck: {<<: *health, test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/6333"]}
+
+  kafka:
+    image: apache/kafka:4.3.2
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: CLIENT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: CLIENT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CLIENT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: CLIENT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes: [kafka:/var/lib/kafka/data]
+    networks: [analytics]
+    healthcheck: {<<: *health, interval: 10s, timeout: 10s, test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]}
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.3
+    restart: unless-stopped
+    mem_limit: 1500m
+    environment: {CLICKHOUSE_USER: sanad, CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:?}"}
+    volumes: [clickhouse:/var/lib/clickhouse]
+    networks: [analytics]
+    healthcheck: {<<: *health, test: ["CMD", "clickhouse-client", "--user", "sanad", "--password", "${CLICKHOUSE_PASSWORD:?}", "--query", "SELECT 1"]}
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?}", "--appendonly", "yes"]
+    environment: {REDISCLI_AUTH: "${REDIS_PASSWORD:?}"}
+    volumes: [redis:/data]
+    networks: [analytics]
+    healthcheck: {<<: *health, test: ["CMD", "redis-cli", "ping"]}
+
+networks:
+  web: {}
+  customer: {}
+  staff: {}
+  analytics: {}
+
+volumes: {policies: {}, models: {}, mlflow: {}, postgres: {}, qdrant: {}, kafka: {}, clickhouse: {}, redis: {}}

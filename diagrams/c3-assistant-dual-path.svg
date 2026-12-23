@@ -172,11 +172,11 @@
 <path d="M0,1240H2120" stroke="#292c32"/>
 <path d="M0,1260H2120" stroke="#292c32"/>
 <path d="M0,1280H2120" stroke="#292c32"/>
-<text x="40" y="46" fill="#e8eaed" font-size="22" font-weight="bold">C3 Customer Assistant | Offline ingestion and online answers</text>
+<text x="40" y="46" fill="#e8eaed" font-size="22" font-weight="bold">C3 Dual Path | Offline ingestion and online answers</text>
 <rect x="30" y="80" width="2060" height="310" fill="none" stroke="#6d7480" stroke-width="1.3" stroke-dasharray="8 5"/>
-<text x="44" y="104" fill="#a3a9b3" font-size="15">OFFLINE INGESTION: runs when a policy changes, nobody waits</text>
+<text x="44" y="104" fill="#a3a9b3" font-size="15">INGESTION WORKER, offline: runs when a policy changes, nobody waits</text>
 <rect x="30" y="470" width="2060" height="740" fill="none" stroke="#6d7480" stroke-width="1.3" stroke-dasharray="8 5"/>
-<text x="44" y="494" fill="#a3a9b3" font-size="15">ONLINE INFERENCE: a customer waits, 95% of answers within 4 seconds</text>
+<text x="44" y="494" fill="#a3a9b3" font-size="15">ASSISTANT SERVICE, online: a customer waits, 95% of answers within 4 seconds</text>
 <polyline points="280,290.0 390,290.0" fill="none" stroke="#e8eaed" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a)"/>
 <polyline points="600,290.0 710,290.0" fill="none" stroke="#e8eaed" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a)"/>
 <polyline points="920,290.0 1030,290.0" fill="none" stroke="#e8eaed" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a)"/>
@@ -207,7 +207,8 @@
 <polyline points="940,980.0 445,980 445.0,660" fill="none" stroke="#e8eaed" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a)"/>
 <polyline points="1045.0,1030 1045,1125 850,1125.0" fill="none" stroke="#e8eaed" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a)"/>
 <rect x="390" y="125" width="1170" height="50" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
-<text x="975.0" y="155.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Airflow: starts each step, retries, alerts</text>
+<text x="975.0" y="146.5" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Airflow</text>
+<text x="975.0" y="163.5" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">starts each step, retries, alerts</text>
 <path d="M70,251 A105.0,11 0 0 1 280,251 V329 A105.0,11 0 0 1 70,329 Z" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <path d="M70,251 A105.0,11 0 0 0 280,251" fill="none" stroke="#f0a04b" stroke-width="1.3"/>
 <text x="175.0" y="293.5" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Policy Document Store</text>

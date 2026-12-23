@@ -1,0 +1,20 @@
+[
+  {"question": "Can I return headphones I opened?", "language": "en", "source": "returns-en-v2#3"},
+  {"question": "my earphones have a broken seal", "language": "en", "source": "returns-en-v2#3"},
+  {"question": "Can SKU-4471 be returned?", "language": "en", "source": "returns-en-v2#4"},
+  {"question": "the item came damaged", "language": "en", "source": "returns-en-v2#2"},
+  {"question": "can I return opened food", "language": "en", "source": "returns-en-v2#5"},
+  {"question": "how long is delivery to Riyadh", "language": "en", "source": "shipping-en-v1#1"},
+  {"question": "is delivery free", "language": "en", "source": "shipping-en-v1#2"},
+  {"question": "the courier missed me", "language": "en", "source": "shipping-en-v1#3"},
+  {"question": "how long is the electronics warranty", "language": "en", "source": "warranty-en-v1#1"},
+  {"question": "does the warranty cover water damage", "language": "en", "source": "warranty-en-v1#2"},
+  {"question": "how do I claim the warranty", "language": "en", "source": "warranty-en-v1#3"},
+  {"question": "ممكن أرجع سماعة فتحتها؟", "language": "ar", "source": "returns-ar-v2#3"},
+  {"question": "إرجاع الشاحن SKU-4471", "language": "ar", "source": "returns-ar-v2#4"},
+  {"question": "وصل المنتج مكسورا", "language": "ar", "source": "returns-ar-v2#2"},
+  {"question": "كم مدة التوصيل", "language": "ar", "source": "shipping-ar-v1#1"},
+  {"question": "هل التوصيل مجاني", "language": "ar", "source": "shipping-ar-v1#2"},
+  {"question": "كم مدة ضمان الإلكترونيات", "language": "ar", "source": "warranty-ar-v1#1"},
+  {"question": "هل يشمل الضمان تلف الماء", "language": "ar", "source": "warranty-ar-v1#2"}
+]

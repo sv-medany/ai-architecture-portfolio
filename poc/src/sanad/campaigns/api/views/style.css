@@ -1,0 +1,38 @@
+:root{--ink:#14231e;--soft:#5c6b65;--line:#dbe3de;--paper:#fff;--ground:#eef3f0;--brand:#0b6e55;--brand-soft:#dcefe8;--wait:#a35a00;--wait-soft:#fdeed7;--bad:#a82a2a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--brand)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #7cc4ad;outline-offset:2px}
+input,select{border:1px solid #a9b8b1;border-radius:8px;padding:9px 12px;background:var(--paper)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#e6ebe8;color:var(--soft);white-space:nowrap}
+.pill.live{background:var(--brand-soft);color:var(--brand)}.pill.waiting_for_lead{background:var(--wait-soft);color:var(--wait)}
+.soft{color:var(--soft)}
+
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{background:var(--paper);padding:36px;border-radius:16px;width:min(380px,100%);display:grid;gap:14px;box-shadow:0 12px 40px #14231e1a}
+#login label{display:grid;gap:4px;font-weight:600}.error{color:var(--bad);min-height:1.5em}
+#app{height:100vh;display:grid;grid-template:56px minmax(0,1fr)/240px minmax(0,1fr) 420px}
+header{grid-column:1/-1;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px}
+header h1{font-size:18px;flex:1}header button{background:transparent;color:#fff;border-color:#ffffff55}
+nav{border-right:1px solid var(--line);padding:16px;overflow:auto;display:grid;gap:8px;align-content:start}
+nav .item{text-align:start;display:grid;gap:4px;width:100%}nav .item[aria-current=true]{border-color:var(--brand);background:var(--brand-soft)}
+nav .item .pill{justify-self:start}nav .item b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#talk{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+#messages{overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}
+#messages p{padding:10px 14px;border-radius:14px;max-width:min(560px,85%);white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:var(--ink);color:#fff}.assistant{align-self:flex-start;background:var(--paper);border:1px solid var(--line)}
+.steps{align-self:flex-start;color:var(--soft);font-size:13px}.steps code{background:#dfe8e3;border-radius:5px;padding:1px 6px}
+.empty{margin:auto;text-align:center;max-width:420px;display:grid;gap:12px}
+#say{padding:14px 24px 20px;display:grid;gap:10px}#say form{display:flex;gap:10px}#say input{flex:1;min-width:0}
+#ideas{display:flex;gap:8px;flex-wrap:wrap}#ideas button{font-size:13px;padding:5px 12px;border-radius:99px}
+#draft{background:var(--paper);border-left:1px solid var(--line);overflow:auto;padding:20px;display:grid;gap:18px;align-content:start}
+#draft h2{font-size:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.facts div{background:var(--ground);border-radius:10px;padding:10px}.facts b{display:block;font-size:20px}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px}.path span{border-top:4px solid var(--line);padding-top:6px;color:var(--soft)}.path .done{border-color:var(--brand);color:var(--ink);font-weight:600}.path .now{border-color:var(--wait);color:var(--wait);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;border-top:1px solid var(--line)}td:last-child{text-align:end}tr.out{color:var(--soft)}
+td button{padding:3px 10px;font-size:13px}s{color:var(--soft)}
+.message{background:var(--brand-soft);border-radius:14px;padding:12px 14px}.actions{display:grid;gap:8px}
+@media(max-width:1000px){#app{height:auto;grid-template:auto/1fr}#draft{border:0;border-top:1px solid var(--line)}nav{border:0}#messages{max-height:50vh}}

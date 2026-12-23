@@ -38,7 +38,7 @@ Each pod starts from the course's sizes: 1 CPU and 2 GiB requested, limits of 2 
 | Recommendation Service | 2 to 9 | CPU over 70% | It does real calculation |
 | Ingestion Worker | 0 to 3 | Batches are waiting | Work comes in bursts and nobody waits for it |
 | Training Jobs | 0 to 1 GPU node | Nightly schedule | A new pod per run, then back to zero |
-| Order Tool API, LLM Gateway, Campaign Service | 2 | Fixed | Low load; two pods survive one failure |
+| API Gateway, Order Tool API, LLM Gateway, Campaign Service | 2 | Fixed | Low load; two pods survive one failure |
 | PostgreSQL, Qdrant, Redis | Fixed | Alarm at 70% of disk or memory | Moving data around during a peak makes things worse |
 
 **Rules for all of them**

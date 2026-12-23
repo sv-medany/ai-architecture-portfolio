@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How customers are grouped</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>How customers are grouped</h1><a href="/">Shop</a><a href="system.html">System</a></header>
+<main>
+  <section class="panel"><h2>Four segments, set by simple rules every night</h2><div class="groups" id="groups"></div></section>
+  <section class="panel"><h2>Every dot is a customer</h2><p class="soft">Left means they ordered recently. Higher means they ordered more often. The dashed lines are the rules.</p><svg id="map" viewBox="0 0 1040 340" role="img" aria-label="Customers by days since last order and number of orders"></svg></section>
+  <section class="panel"><h2>The more we know, the more personal the shop gets</h2><div class="ladder" id="ladder"></div></section>
+  <section class="panel"><h2>The people in this demo</h2><table><thead><tr><th>Customer</th><th>Segment</th><th>Orders</th><th>Last order</th><th>Spent</th><th>Likes</th></tr></thead><tbody id="cast"></tbody></table></section>
+  <section class="panel"><h2>Recommendation models, newest first</h2><p class="soft">The share of products customers chose next that were in our top five. A model goes live only if it beats the popular list and the last model.</p><table><thead><tr><th>Run</th><th>Model</th><th>Popular list</th><th>Last model</th><th>Result</th></tr></thead><tbody id="runs"></tbody></table></section>
+</main>
+<script src="customers.js"></script>
+</body>
+</html>

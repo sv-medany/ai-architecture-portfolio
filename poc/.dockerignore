@@ -1,0 +1,11 @@
+**/__pycache__
+**/*.pyc
+.venv
+venv
+.env
+*.db
+*.egg-info
+evals/registry.jsonl
+Dockerfile
+compose*.yaml
+README.md

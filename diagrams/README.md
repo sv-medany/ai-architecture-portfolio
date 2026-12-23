@@ -6,7 +6,7 @@ Orange is new, purple is a Phase 2 agent, white already exists.
 | Diagram | Shows |
 |---|---|
 | `c1-context` | Who uses Sanad, which systems it depends on, and the Saudi data border |
-| `c2-containers` | Every service, with serving (OLTP) and analytics (OLAP) kept apart |
+| `c2-deployment` | Every service, how many copies run, and where. Serving (OLTP) and analytics (OLAP) are kept apart |
 | `c2-proof-of-concept` | What runs on one laptop, its networks, and what differs from the design |
 | `c2-autoscaling` | What makes each part grow, and what happens when it cannot |
 | `c3-assistant-dual-path` | Policy ingestion and customer answers |
