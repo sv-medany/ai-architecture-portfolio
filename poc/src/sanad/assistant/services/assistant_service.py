@@ -1,5 +1,7 @@
 """Online path: one chat turn, from message to checked answer."""
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from ...shared.dates import hide_dates
 from ...shared.llm.gateway import LLMGateway
@@ -18,8 +20,8 @@ from .retrieval_service import RetrievalService
 
 
 class AssistantService:
-    def __init__(self, router: IntentRouter, retrieve: RetrievalService, orders: OrderReader, memory: MemoryService, gateway: LLMGateway):
-        self.router, self.retrieve, self.orders, self.memory, self.gateway = router, retrieve, orders, memory, gateway
+    def __init__(self, router: IntentRouter, retrieve: RetrievalService, orders: OrderReader, memory: MemoryService, gateway: LLMGateway, seconds: float = 0):
+        self.router, self.retrieve, self.orders, self.memory, self.gateway, self.seconds = router, retrieve, orders, memory, gateway, seconds
 
     def chat(self, message: str, context: ChatContext) -> Reply:
         started = time.perf_counter()
@@ -28,19 +30,20 @@ class AssistantService:
         memory = self.memory.recall(context.conversation, context.customer_id)
         trace = Trace(question=checked.text)
         try:
-            answer = self._answer(checked.text, arabic, memory, context, trace) if checked.safe else FIXED["blocked"][arabic]
+            answer = self._answer(checked.text, arabic, memory, context, trace, started) if checked.safe else FIXED["blocked"][arabic]
         except IndexUnavailable:                               # orders and small talk still work without the index
             trace.problems, answer = ["the policy index is not answering"], FIXED["human"][arabic]
-        self.memory.remember(context.conversation, context.customer_id, Turn(checked.text, answer), memory.pinned)
+        turn = self.memory.remember(context.conversation, context.customer_id, Turn(checked.text, answer, trace.evidence), memory.pinned)
         trace.ms = round((time.perf_counter() - started) * 1000)
-        return Reply(answer, trace)
+        return Reply(answer, trace, turn)
 
-    def _answer(self, text: str, arabic: bool, memory: Memory, context: ChatContext, trace: Trace) -> str:
+    def _answer(self, text: str, arabic: bool, memory: Memory, context: ChatContext, trace: Trace, started: float) -> str:
         pinned = memory.pinned
         text = finish_earlier_question(text, memory)
         pinned.product = find_product(text) or pinned.product          # a new value replaces the old one
         pinned.order_id = find_order_number(text) or pinned.order_id
-        intent = self.router.choose(text, memory)
+        with timed(trace, "route"):
+            intent = self.router.choose(text, memory)
         roads = intent.roads
         trace.roads, trace.confidence, trace.decided_by = sorted(roads), intent.confidence, intent.decided_by
         if "small_talk" in roads:
@@ -54,7 +57,8 @@ class AssistantService:
         if "order" in roads:
             if pinned.order_id is None:
                 return FIXED["need_order" if claims_purchase(text) else "which"][arabic]
-            order = self.orders.get_order(pinned.order_id, context.customer_id)
+            with timed(trace, "order"):
+                order = self.orders.get_order(pinned.order_id, context.customer_id)
             if order is None:
                 pinned.order_id = None
                 return FIXED["no_order"][arabic]
@@ -64,26 +68,34 @@ class AssistantService:
         if "policy" in roads:
             trace.policy_date = order.bought if order else context.today      # the policy in force when they bought it
             trace.query = rewrite(text, pinned)
-            chunks = self.retrieve.run(trace.query, "ar" if arabic else "en", trace.policy_date)
+            chunks = self._search(arabic, trace)
             follows_up = pinned.product and not find_product(text)
             if not chunks and (order or follows_up):            # the wording hid the point, so ask about the product itself
                 trace.query = f"إرجاع {pinned.product}" if arabic else f"return {order.item if order else pinned.product}"
-                chunks = self.retrieve.run(trace.query, "ar" if arabic else "en", trace.policy_date)
+                chunks = self._search(arabic, trace)
             if not chunks:
                 return FIXED["unknown"][arabic]
         trace.sources, trace.scores = [c.id for c in chunks], [c.score for c in chunks]
-        return self._write(text, arabic, memory, order, chunks, context, trace)
+        return self._write(text, arabic, memory, order, chunks, context, trace, started)
 
-    def _write(self, text: str, arabic: bool, memory: Memory, order: Order | None, chunks: list[Chunk], context: ChatContext, trace: Trace) -> str:
+    def _search(self, arabic: bool, trace: Trace) -> list[Chunk]:
+        with timed(trace, "search"):
+            return self.retrieve.run(trace.query, "ar" if arabic else "en", trace.policy_date)
+
+    def _write(self, text: str, arabic: bool, memory: Memory, order: Order | None, chunks: list[Chunk], context: ChatContext, trace: Trace, started: float) -> str:
         facts = order_facts(order, arabic) if order else ""
         limits = deadlines(chunks, order.bought, context.today) if order else []
         trace.deadlines = [f"{d.clause}: {d.last_day}" for d in limits]
         known = "\n".join([facts, *(f"[{d.clause}] {last_day(d, arabic)}" for d in limits)])
+        trace.evidence = "\n".join([known, *(f"[{c.id}] {c.text}" for c in chunks)]).strip()
         note = "" if order else " " + TODAYS_POLICY[arabic]
         prompt = build_prompt(text, known, chunks, memory)
-        for _ in range(2):                                     # one retry, then the policy text itself
+        for attempt in range(2):                               # one retry, then the policy text itself
+            if attempt and not self._time_for_another(started, trace.steps["write"]):
+                break
             try:
-                draft = self.gateway.complete(SYSTEM, prompt + rejected(trace.problems))
+                with timed(trace, "write"):
+                    draft = self.gateway.complete(SYSTEM, prompt + rejected(trace.problems))
             except ModelUnavailable:
                 trace.model = "none: showing the policy text"
                 return excerpt(facts, chunks, limits, arabic) + note
@@ -92,6 +104,19 @@ class AssistantService:
                 return draft.text + note
         trace.model = "drafts rejected: showing the policy text"
         return f"{excerpt(facts, chunks, limits, arabic)}{note} {FIXED['offer'][arabic]}"
+
+    def _time_for_another(self, started: float, last_ms: int) -> bool:
+        """A second draft takes about as long as the first. Too late? The policy text is instant and always right."""
+        return not self.seconds or time.perf_counter() - started + last_ms / 1000 <= self.seconds
+
+
+@contextmanager
+def timed(trace: Trace, step: str) -> Iterator[None]:
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        trace.steps[step] = trace.steps.get(step, 0) + round((time.perf_counter() - started) * 1000)
 
 
 def rejected(problems: list[str]) -> str:

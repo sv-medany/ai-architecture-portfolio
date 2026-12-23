@@ -19,7 +19,7 @@ def main() -> int:
     except ModelUnavailable:
         print(f"Ollama is not answering at {settings.ollama_url}. Start it, or set SANAD_MODE=offline.")
         return 1
-    if missing := [m for m in (settings.chat_model, settings.embedding_model) if m not in installed]:
+    if missing := [m for m in (settings.chat_model, settings.embedding_model, settings.judge_model) if m and m not in installed]:
         print("\n".join(f"Missing model. Run: ollama pull {model}" for model in missing))
         return 1
     try:

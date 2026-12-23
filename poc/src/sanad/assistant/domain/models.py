@@ -42,6 +42,7 @@ class Order:
 class Turn:
     question: str
     answer: str
+    evidence: str = ""
 
 
 @dataclass
@@ -79,7 +80,9 @@ class Trace:
     scores: list[float] = field(default_factory=list)
     deadlines: list[str] = field(default_factory=list)
     model: str | None = None
+    evidence: str = ""                # everything the answer may rely on. For the judge, never sent to a browser
     problems: list[str] = field(default_factory=list)
+    steps: dict[str, int] = field(default_factory=dict)          # milliseconds per step
     ms: int = 0
 
 
@@ -95,6 +98,52 @@ class ChatContext:
 class Reply:
     answer: str
     trace: Trace
+    turn: int                        # names this answer when the customer rates it
+
+
+@dataclass(frozen=True)
+class GradedTurn:
+    """An answer that customers really got, for the nightly judge."""
+    id: int
+    question: str
+    evidence: str
+    answer: str
+
+
+class FoundBy(StrEnum):
+    CUSTOMER = "customer"
+    JUDGE = "judge"
+
+
+class Cause(StrEnum):
+    """Why an answer was bad. It decides who fixes it."""
+    WRONG_CLAUSE = "wrong clause found"
+    MISSING_POLICY = "no policy covers this"
+    LEFT_OUT = "left out a condition"
+    BADLY_WRITTEN = "badly written"
+    ANSWER_WAS_FINE = "the answer was fine"
+
+
+@dataclass(frozen=True)
+class Review:
+    """A bad answer that waits for a person."""
+    turn: int
+    question: str
+    answer: str
+    evidence: str
+    found_by: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class GoldenCase:
+    """A mistake that became a test. Every later version must get it right."""
+    name: str
+    messages: list[str]
+    customer: str
+    today: str
+    source: str
+    must_say: str
 
 
 class RunStatus(StrEnum):

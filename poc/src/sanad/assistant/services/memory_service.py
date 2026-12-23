@@ -11,11 +11,12 @@ class MemoryService:
         state = self.conversations.get(conversation, customer_id)
         return Memory(state.pinned, state.summary, self.turns.latest(conversation, customer_id, self.recent))
 
-    def remember(self, conversation: str, customer_id: str, turn: Turn, pinned: PinnedFacts) -> None:
-        self.turns.add(conversation, customer_id, turn)
+    def remember(self, conversation: str, customer_id: str, turn: Turn, pinned: PinnedFacts) -> int:
+        turn_id = self.turns.add(conversation, customer_id, turn)
         older = self.turns.questions_before_latest(conversation, customer_id, self.recent)
         summary = "The customer asked earlier: " + "; ".join(older) if older else ""
         self.conversations.save(conversation, customer_id, ConversationState(pinned, summary[-self.summary_limit:]))
+        return turn_id
 
     def forget(self, customer_id: str) -> None:
         """A deletion request removes turns, summaries and pinned facts."""

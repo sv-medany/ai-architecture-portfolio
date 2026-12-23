@@ -21,6 +21,7 @@ class Reply:
     answer: str
     trace: dict
     seconds: float
+    turn: int
 
 
 class AssistantClient:
@@ -32,10 +33,25 @@ class AssistantClient:
     def ask(self, message: str) -> Reply:
         started = time.perf_counter()
         body = self.http.post("/chat", json={"message": message, "conversation": self.conversation}).raise_for_status().json()
-        return Reply(body["answer"], body["trace"], time.perf_counter() - started)
+        return Reply(body["answer"], body["trace"], time.perf_counter() - started, body["turn"])
+
+    def rate(self, turn: int, helpful: bool) -> None:
+        self.http.post("/chat/feedback", json={"turn": turn, "helpful": helpful}).raise_for_status()
 
     def policies(self) -> dict:
         return self.http.get("/policies").json()
+
+
+class ReviewerClient:
+    def __init__(self, url: str, username: str, password: str):
+        self.http = httpx.Client(base_url=url, timeout=20)
+        self.http.post("/desk/login", json={"username": username, "password": password}).raise_for_status()
+
+    def waiting(self) -> list[dict]:
+        return self.http.get("/desk/reviews").raise_for_status().json()["waiting"]
+
+    def close(self, turn: int, cause: str, source: str, must_say: str) -> bool:
+        return self.http.post(f"/desk/reviews/{turn}", json={"cause": cause, "source": source, "must_say": must_say}).raise_for_status().json()["became_a_test"]
 
 
 class StaffClient:
@@ -80,17 +96,16 @@ class ShopClient:
 
 
 class AirflowClient:
-    DAG = "/api/v2/dags/nightly_personalization"
-
-    def __init__(self, url: str):
+    def __init__(self, url: str, dag: str = "nightly_personalization"):
+        self.dag = f"/api/v2/dags/{dag}"
         self.http = httpx.Client(base_url=url, timeout=30)
         self.http.headers["authorization"] = f"Bearer {self.http.get('/auth/token').raise_for_status().json()['access_token']}"
 
-    def run(self, seconds: float = 300) -> str:
+    def run(self, seconds: float = 300, settings: dict | None = None) -> str:
         """Starts the nightly job now and waits for the result."""
-        self.http.patch(self.DAG, json={"is_paused": False}).raise_for_status()
-        started = self.http.post(f"{self.DAG}/dagRuns", json={"logical_date": None}).raise_for_status().json()
-        run = f"{self.DAG}/dagRuns/{started['dag_run_id']}"
+        self.http.patch(self.dag, json={"is_paused": False}).raise_for_status()
+        started = self.http.post(f"{self.dag}/dagRuns", json={"logical_date": None, "conf": settings or {}}).raise_for_status().json()
+        run = f"{self.dag}/dagRuns/{started['dag_run_id']}"
         return wait_for(lambda: (state := self.http.get(run).json()["state"]) in ("success", "failed") and state, seconds) or "timeout"
 
 

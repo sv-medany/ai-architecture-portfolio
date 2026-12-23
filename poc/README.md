@@ -2,9 +2,9 @@
 
 Everything runs on one laptop with Docker Compose. `demo.ps1` is the only script you need.
 
-**Demo video:** link to be added
+**Demo video:** [demo-video.mp4](demo-video.mp4), 4:57 ([download](https://github.com/sv-medany/ai-architecture-portfolio/raw/main/poc/demo-video.mp4)). It is recorded in offline mode, so word rules stand in for the models and Sanad shows the policy text itself.
 
-**Eval cases:** 84 in [evals/](evals/): 24 conversations, 36 routing questions, 18 searches and 6 campaigns. `python -m sanad.quality.run` runs them and prints the scores.
+**Eval cases:** 84 in [evals/](evals/): 24 conversations, 36 routing questions, 18 searches and 6 campaigns, plus 30 labelled answers that check the judge. `python -m sanad.quality.run` runs them and prints the scores.
 
 | Command | What it does |
 |---|---|
@@ -46,7 +46,7 @@ On Mac or Linux without PowerShell: copy `.env.example` to `.env`, then run `doc
 | `kafka` | Shop events | Event Stream |
 | `clickhouse` | Customer history for analytics | Customer Store |
 | `redis` | Segments and lists for the shop | Feature Store |
-| `airflow` | The nightly job | Orchestrator |
+| `airflow` | The nightly jobs: personalization, and grading of real answers | Orchestrator |
 | `mlflow` | Every tested agent version and its scores | Registry |
 
 Without the models it needs about 4 GB of memory. Ollama runs on Windows itself, so it can use the graphics card. If it is not installed, `compose.gpu.yaml` runs it in Docker.
@@ -58,7 +58,7 @@ Without the models it needs about 4 GB of memory. Ollama runs on Windows itself,
 4. **Search** combines vectors and exact words, among the clauses that were in force on that date.
 5. **Cross-encoder** (`bge-reranker-v2-m3`) scores each clause from 0 to 1. Below the minimum for this model (0.15) it is dropped, and with nothing left Sanad says it doesn't know.
 6. **Qwen** writes the answer from those clauses only.
-7. **Output Guard** checks the source, the dates and the number of days. A rejected draft gets one more try, with the reason. After that the customer sees the policy text itself.
+7. **Output Guard** checks the source, the dates and the number of days. A rejected draft gets one more try, with the reason. After that the customer sees the policy text itself. If a second draft would break the 4-second target, the customer gets the policy text right away.
 
 ## A new customer
 | What we know | What the shop shows |
@@ -77,7 +77,17 @@ docker compose run --rm demo python -m sanad.quality.run
 docker compose run --rm demo python -m sanad.quality.run --history
 ```
 
-A version is released only if every safety case passes, each stage reaches its minimum and nothing got worse since the last released version. The report names what changed and why it was blocked. The cases are in [evals/](evals/).
+A version is released only if every safety case passes, each stage reaches its minimum, nothing got worse since the last released version, and P95 stays under 4 seconds (`SANAD_ANSWER_SECONDS`). Routing must reach 95% with real models. Offline, word rules replace the router, so the minimum there is 70%. The report names what changed and why it was blocked.
+
+**The judge.** A model from another family (`gemma3:4b`) reads each answer next to its evidence and says whether it is supported and correct. It doesn't know which version wrote it, and it runs after all answers are timed. First it must agree with the 30 labelled answers in `evals/judge_cases.json`: Cohen's kappa of 0.6 or more, separately for Arabic and English. If it agrees less, its scores are left out. Offline, word rules stand in for it: they compare numbers, sources and conditions, and pass the same agreement check (0.71 to 1.00). The labels were written together with the cases; a second person should still confirm them. The cases are in [evals/](evals/).
+
+## When an answer is bad
+1. A customer clicks 👎, or the nightly judge gives a low score.
+2. The answer waits on the policy desk under **Answers to review**, next to the evidence it was based on.
+3. The policy team names the cause, the clause with the right answer and a word the answer must mention.
+4. The question joins the tests in `data/golden`. The release gate asks it for every later version.
+
+Airflow runs `nightly_grading` at 03:37 in Riyadh. The judge must first agree with people, then it reads 5% of the last day's answers. If fewer than 95% of the week's graded answers are supported, the last step turns red. To read more, start it by hand and change `share`.
 
 ## Code
 | Package | Deployed alone? | Can it change anything? |

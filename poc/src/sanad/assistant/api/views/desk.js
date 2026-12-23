@@ -51,9 +51,41 @@ async function drawDesk() {
   $("last").textContent = last ? `Last change: ${last.editor} ${last.action} ${last.document}` : "No changes yet";
 }
 
+let reviewsShown = "";
+async function drawReviews() {
+  const { waiting, causes } = await call("/desk/reviews"), now = JSON.stringify(waiting);
+  if (now === reviewsShown) return;                                                     // don't wipe what someone is typing
+  reviewsShown = now;
+  $("waiting").textContent = waiting.length ? `${waiting.length} waiting` : "all done";
+  $("review-list").replaceChildren(...waiting.map((review) => reviewCard(review, causes)));
+}
+
+function reviewCard(review, causes) {
+  const make = (tag, text = "", kind = "") => Object.assign(document.createElement(tag), { textContent: text, className: kind });
+  const card = make("div", "", "review"), question = make("p"), row = make("div", "", "row"), cause = make("select"), proof = make("details");
+  question.append(make("b", review.question)); question.dir = "auto";
+  const answer = make("p", review.answer); answer.dir = "auto";
+  proof.append(make("summary", "What the answer was based on"), make("p", review.evidence || "Nothing"));
+  cause.append(...causes.map((name) => make("option", name))); cause.setAttribute("aria-label", "Cause");
+  const source = Object.assign(make("input"), { placeholder: "right clause, such as returns-en-v2#3", value: review.evidence.match(/\[([a-z-]+-v\d+#\d+)\]/)?.[1] ?? "" });
+  const words = Object.assign(make("input"), { placeholder: "the answer must mention" });
+  const save = make("button", "Save review", "main"), error = make("span", "", "error");
+  source.setAttribute("aria-label", "Right clause"); words.setAttribute("aria-label", "The answer must mention");
+  save.onclick = async () => {
+    try {
+      const { became_a_test } = await call(`/desk/reviews/${review.turn}`, "POST", { cause: cause.value, source: source.value, must_say: words.value });
+      $("reviewed").textContent = became_a_test ? "Saved. This question is now a test: the next version must get it right." : "Saved.";
+      await drawReviews();
+    } catch (reason) { error.textContent = reason.message; }
+  };
+  row.append(cause, source, words, save, error);
+  card.append(make("span", `Found by the ${review.found_by}: ${review.detail}`, "from"), question, answer, proof, row);
+  return card;
+}
+
 async function start() {
   try { $("who").textContent = (await call("/desk/me")).full_name + ", policy team"; } catch { return; }
-  show(true); await drawDesk(); await drawRun();
+  show(true); await drawDesk(); await drawRun(); await drawReviews();
 }
 
 $("login").querySelector("form").onsubmit = async (event) => {
@@ -66,5 +98,5 @@ $("publish").onclick = async () => {
   $("message").textContent = "";
   try { const { document } = await call("/desk/policies", "POST", { text: $("text").value }); mine.add(document); $("text").value = ""; $("file").value = ""; drawDesk(); } catch (error) { $("message").textContent = error.message; }
 };
-setInterval(() => { if (!$("app").hidden) drawRun().catch(() => {}); }, 800);
+setInterval(() => { if (!$("app").hidden) { drawRun().catch(() => {}); drawReviews().catch(() => {}); } }, 800);
 start();

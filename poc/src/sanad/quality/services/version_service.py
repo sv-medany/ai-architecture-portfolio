@@ -25,6 +25,7 @@ def current_version(settings: Settings, campaigns: CampaignServices) -> AgentVer
         "router_prompt": fingerprint([intent_router.SYSTEM, intent_router.SCHEMA]),
         "campaign_prompt": fingerprint(campaign_agent.SYSTEM),
         "campaign_tools": fingerprint(campaigns.agent.toolbox.specs()),
+        "judge": "word rules" if offline else settings.judge_model,
         "minimum_scores": f"similarity {settings.minimum_similarity}, relevance {minimum(settings, reranker(settings))}, confidence {settings.minimum_confidence}",
         "policies": fingerprint({p.name: p.read_text(encoding="utf-8") for p in settings.policies.glob("*.md")}),
     })

@@ -7,7 +7,7 @@ from .base import Stage
 
 class ReleaseStage(Stage):
     name = "release"
-    title = "7. A change that makes the agent worse is not released"
+    title = "8. A change that makes the agent worse is not released"
     about = "Every version of the agents runs the same questions. The scores are kept in MLflow.\nFirst the current version, then a version with a badly chosen setting."
 
     def run(self) -> None:

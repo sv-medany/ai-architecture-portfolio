@@ -1,5 +1,6 @@
 """Keeps every tested version in MLflow, so runs can be compared side by side in its web page."""
 import json
+import re
 import time
 
 import httpx
@@ -48,4 +49,5 @@ class MlflowRegistry(ReleaseRegistry):
 
 
 def _metric(name: str) -> str:
-    return name.replace("@", "_at_").replace(" ", "_")
+    """MLflow refuses brackets and most other signs in a name."""
+    return re.sub(r"\W+", "_", name.replace("@", "_at_")).strip("_")

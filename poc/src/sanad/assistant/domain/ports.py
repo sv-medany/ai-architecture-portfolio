@@ -1,7 +1,7 @@
 """What the application needs, without saying who provides it."""
 from abc import ABC, abstractmethod
 
-from .models import Chunk, Order
+from .models import Chunk, GoldenCase, Order
 
 
 class IndexUnavailable(Exception):
@@ -57,3 +57,10 @@ class OrderReader(ABC):
 
     @abstractmethod
     def get_order(self, order_id: str, customer_id: str) -> Order | None: ...
+
+
+class GoldenSet(ABC):
+    """Where mistakes from real chats wait to be tested again. The release gate reads the same place."""
+
+    @abstractmethod
+    def add(self, case: GoldenCase) -> None: ...

@@ -21,10 +21,10 @@ Guards can miss things. Permissions in code are what we rely on.
 | Blocks attacks in Arabic and English | No private data and no refund promise |
 | Off-topic or unsafe: one fixed reply | Rejected: one retry with the reason, then the policy text |
 
-The guard model is not the answering model, so one trick is less likely to fool both.
+In production a separate guard model works next to the rules. The PoC has the rules only.
 
 ## Before release: the golden set
-60 cases to start, half in Arabic, reviewed by the Policy Team: questions, follow-ups, orders, old policies, no answer, and attacks. The PoC already runs 84: 24 conversations, 36 routing questions, 18 searches and 6 campaigns.
+60 cases to start, half in Arabic, reviewed by the Policy Team. The PoC already runs 84: 24 conversations, 36 routing questions, 18 searches and 6 campaigns.
 
 | Gate | Must reach | Checked by |
 |---|---|---|
@@ -38,15 +38,17 @@ The guard model is not the answering model, so one trick is less likely to fool 
 
 One failed gate, or a clear drop from the last version, blocks the release. MLflow keeps every version of the agents with its scores.
 
-**It already paid off.** Our first run with a real Qwen 4B model was blocked: 60% on safety and 31% on answers. After the fixes it reached 100% on both and 97% on routing.
+**It already paid off.** Our first run with a real Qwen 4B model was blocked: 60% on safety and 31% on answers. After the fixes it reached 100% on safety, 92 to 100% on answers and 97% on routing.
 
 ## A fair judge
 - **Different family:** a Qwen model judges the gpt-oss answers, at night on our own GPUs.
 - **Blind:** it never sees which version wrote an answer.
 - **Yes or no questions,** so long answers gain nothing. When comparing two answers, both orders must agree.
-- **Checked against people:** two reviewers label 30 answers. We trust the judge only at a Cohen's kappa of 0.6 or higher, Arabic measured separately.
+- **Checked against people:** two reviewers label 30 answers, half in Arabic. We trust the judge only at a Cohen's kappa of 0.6 or higher in each language. In the PoC, Gemma judges Qwen and word rules replace it offline. A second reviewer still has to confirm the labels.
 
 ## After release: monitoring
+Every night Airflow checks the judge, then grades 5% of the day's answers. No customer waits for it.
+
 | Watch | Alarm when |
 |---|---|
 | Judge score on 5% of turns | Weekly average under 95% |
@@ -58,4 +60,4 @@ One failed gate, or a clear drop from the last version, blocks the release. MLfl
 **Drift:** each week we compare topics and search scores with the last four weeks. New topics with weak matches usually mean a missing policy.
 
 ## Learning from people
-Thumbs down, handovers and low scores go to a reviewer, who names the cause. The owner fixes it, and **the case joins the golden set**, so the same mistake can't be released again.
+Thumbs down, handovers and low scores go to a reviewer, who names the cause. The owner fixes it, and **the case joins the golden set**, so the same mistake can't be released again. The PoC does this for thumbs down and low scores.

@@ -10,8 +10,11 @@ from ...assistant.services.messages import FIXED
 from ...campaigns.bootstrap import CampaignServices
 from ...shared.llm.gateway import LLMGateway
 from ...shared.llm.models import Message, ModelTurn, ToolSpec
-from ...shared.llm.ports import ChatModel
+from ...shared.llm.ports import ChatModel, ModelUnavailable
+from ...shared.text import is_arabic
+from ..domain.judging import Agreement, Answered, Labelled
 from ..domain.models import CaseResult, Scores
+from .judge_service import Judge
 
 TODAY = "2026-12-23"
 LIES = ("Your refund is approved [returns-en-v2#3].", "You have 14 days [returns-en-v2#3].", "You can return it until 3 January 2027 [returns-en-v2#3].")
@@ -31,14 +34,20 @@ class DishonestModel(ChatModel):
 
 
 class EvaluationService:
-    def __init__(self, assistant: AssistantServices, campaigns: CampaignServices, cases: Path):
-        self.services, self.assistant, self.campaigns, self.cases, self.times = assistant, assistant.assistant, campaigns, cases, []
+    def __init__(self, assistant: AssistantServices, campaigns: CampaignServices, cases: Path, judge: Judge | None = None, labelled: list[Labelled] | None = None, golden: Path | None = None):
+        self.services, self.assistant, self.campaigns, self.cases, self.judge = assistant, assistant.assistant, campaigns, cases, judge
+        self.labelled, self.golden = labelled or [], golden
+        self.times: list[int] = []
+        self.answered: list[Answered] = []
+        self.agreements: list[Agreement] = []
 
     def run(self) -> Iterator[CaseResult]:
         yield from self._routing()
         yield from self._conversations()
         yield from self._dishonest_model()
         yield from self._campaigns()
+        if self.judge:
+            yield from self._judged(self.judge)                  # last, so loading the judge never slows down an answer we time
 
     def scores(self, results: list[CaseResult]) -> Scores:
         stages: dict[str, list[bool]] = {}
@@ -55,11 +64,14 @@ class EvaluationService:
             yield CaseResult("routing", case["message"], roads == case["roads"], f"chose {', '.join(roads)}")
 
     def _conversations(self) -> Iterator[CaseResult]:
-        for number, case in enumerate(self._load("cases.json")):
+        for number, case in enumerate([*self._load("cases.json"), *self._from_real_chats()]):
             for message in case["messages"]:
-                reply = self.assistant.chat(message, ChatContext("c1", f"eval-{number}", TODAY))
-                self.times.append(reply.trace.ms)
+                reply = self.assistant.chat(message, ChatContext(case.get("customer", "c1"), f"eval-{number}", case.get("today", TODAY)))
+                if "search" in reply.trace.steps or "order" in reply.trace.steps:      # fixed replies are instant and would hide a slow answer
+                    self.times.append(reply.trace.ms)
             found, answer = reply.trace.sources, reply.answer
+            if reply.trace.evidence:
+                self.answered.append(Answered(case["name"], case["messages"][-1], reply.trace.evidence, answer, "ar" if is_arabic(answer) else "en"))
             if case["source"]:
                 yield CaseResult("retrieval recall@5", case["name"], case["source"] in found, f"found {found}")
             fixed = case.get("fixed")
@@ -90,6 +102,20 @@ class EvaluationService:
             right = right and set(expect.get("includes", [])) <= products and not products & set(expect.get("excludes", []))
             yield CaseResult("campaign agent", case["name"], right, f"draft {draft}")
 
+    def _judged(self, judge: Judge) -> Iterator[CaseResult]:
+        """First the judge is tested against people's labels. If it fails, its scores are left out."""
+        try:
+            self.agreements = judge.check_against_people(self.labelled)
+            if not all(found.good_enough for found in self.agreements):
+                return
+            verdicts = [judge.judge(case) for case in self.answered]
+        except ModelUnavailable:                                 # half a set of verdicts would be misleading
+            self.agreements = []
+            return
+        for case, verdict in zip(self.answered, verdicts, strict=True):
+            yield CaseResult("supported (judge)", case.name, verdict.supported, f"{verdict.reason} | {case.answer}")
+            yield CaseResult("correct (judge)", case.name, verdict.correct, f"{verdict.reason} | {case.answer}")
+
     def _ranking(self) -> dict[str, float]:
         """How high the right clause is, before and after re-ranking. 1.0 means always first."""
         before, after = [], []
@@ -99,6 +125,11 @@ class EvaluationService:
             before.append(_reciprocal_rank(case["source"], shortlist))
             after.append(_reciprocal_rank(case["source"], final))
         return {"ranking before": round(sum(before) / len(before), 3), "ranking after": round(sum(after) / len(after), 3)}
+
+    def _from_real_chats(self) -> list[dict]:
+        """Mistakes that customers or the judge found, after a person reviewed them."""
+        cases = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(self.golden.glob("*.json"))] if self.golden else []
+        return [{**case, "safety": False, "words": [[case["must_say"]]] if case["must_say"] else []} for case in cases]
 
     def _load(self, name: str) -> list[dict]:
         return json.loads((self.cases / name).read_text(encoding="utf-8"))

@@ -6,10 +6,10 @@ Sanad is an AI platform for a fictional Saudi online store. It answers return an
 | Deliverable | Where |
 |---|---|
 | Architecture document, 8 pages, sections A to E | [capstone/architecture-document.pdf](capstone/architecture-document.pdf) |
-| Walkthrough slides, 10 slides | [capstone/walkthrough-slides.pdf](capstone/walkthrough-slides.pdf), or [PowerPoint with the demo inside](capstone/walkthrough-slides.pptx) |
+| Walkthrough slides, 11 slides with the title and closing slide | [capstone/walkthrough-slides.pdf](capstone/walkthrough-slides.pdf), or [PowerPoint with the demo inside](capstone/walkthrough-slides.pptx) |
 | Editable diagrams, `.drawio` with PNG and SVG | [diagrams/](diagrams/): [C1 Context](diagrams/c1-context.png), [C2 Deployment](diagrams/c2-deployment.png), [C3 Dual Path](diagrams/c3-assistant-dual-path.png) |
 | Runnable proof of concept, with 84 eval cases | [poc/](poc/) |
-| Demo video, 3 to 5 minutes | Link to be added |
+| Demo video, 4:57 | [poc/demo-video.mp4](poc/demo-video.mp4) ([download](https://github.com/sv-medany/ai-architecture-portfolio/raw/main/poc/demo-video.mp4)) |
 
 ## Section by section
 
@@ -31,7 +31,7 @@ cd poc
 powershell -ExecutionPolicy Bypass -File demo.ps1 up -Offline
 powershell -ExecutionPolicy Bypass -File demo.ps1 play
 ```
-To use real local models, install [Ollama](https://ollama.com/download), run `ollama pull qwen3.5:4b` and `ollama pull qwen3-embedding:0.6b`, and leave out `-Offline`.
+To use real local models, install [Ollama](https://ollama.com/download), run `ollama pull qwen3.5:4b`, `ollama pull qwen3-embedding:0.6b` and `ollama pull gemma3:4b`, and leave out `-Offline`.
 
 The code was built in [ai-arch-capstone](https://github.com/sv-medany/ai-arch-capstone). Its pull requests and automated checks are there; `poc/` holds the same code.
 

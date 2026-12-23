@@ -21,6 +21,8 @@ x-models: &models
   SANAD_OLLAMA_URL: ${SANAD_OLLAMA_URL:-http://host.docker.internal:11434}
   SANAD_CHAT_MODEL: ${SANAD_CHAT_MODEL:-qwen3.5:4b}
   SANAD_EMBEDDING_MODEL: ${SANAD_EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+  SANAD_JUDGE_MODEL: ${SANAD_JUDGE_MODEL-gemma3:4b}
+  SANAD_ANSWER_SECONDS: ${SANAD_ANSWER_SECONDS:-4}
 
 x-assistant: &assistant
   <<: *models
@@ -158,14 +160,16 @@ services:
     restart: unless-stopped
     command: standalone
     environment:
-      <<: *personalization
+      <<: [*personalization, *models]
+      SANAD_ASSISTANT_DATABASE: postgresql://assistant:${ASSISTANT_DB_PASSWORD:?}@postgres/assistant      # the nightly grading reads answers and writes scores
       PYTHONPATH: /app/src
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"       # demo only, and the port is open to this computer only
       AIRFLOW__API__WORKERS: "1"
     volumes: ["./airflow/dags:/opt/airflow/dags:ro"]
     ports: ["127.0.0.1:8088:8080"]
-    networks: [analytics, web]
+    networks: [analytics, web, customer]
+    extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on: *stores
     healthcheck: {<<: *health, interval: 10s, start_period: 60s, test: ["CMD", "curl", "-fs", "http://localhost:8080/api/v2/version"]}
 

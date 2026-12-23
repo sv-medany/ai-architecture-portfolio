@@ -1,4 +1,5 @@
 """Customers must never see a half-finished, broken or poisoned set of policies."""
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -79,3 +80,16 @@ def test_orders_still_work_when_the_index_is_down():
     services = build_services(Settings(mode="offline", qdrant_url="http://127.0.0.1:9"))
     assert "on the way" in answer(services, "Where is order 1043?")
     assert "support agent" in answer(services, "Can I return headphones?")
+
+
+def test_a_switch_between_the_two_searches_still_gives_an_answer(monkeypatch):
+    services = build_services(Settings(mode="offline"))
+    services.ingestion.run_if_changed(TODAY)
+    index, nearest = services.assistant.retrieve.index, services.assistant.retrieve.index.nearest
+
+    def new_index_answers(*args, **kwargs):
+        first, *rest = nearest(*args, **kwargs)
+        return [replace(first, id="returns-en-v3#3"), *rest]                      # a clause the first search didn't know yet
+    monkeypatch.setattr(index, "nearest", new_index_answers)
+    reply = services.assistant.chat("Can I return headphones?", ChatContext("c1", "switch", TODAY))
+    assert "7 days" in reply.answer and "returns-en-v3#3" not in reply.trace.sources
