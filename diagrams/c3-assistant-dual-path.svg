@@ -211,19 +211,19 @@
 <path d="M70,251 A105.0,11 0 0 1 280,251 V329 A105.0,11 0 0 1 70,329 Z" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <path d="M70,251 A105.0,11 0 0 0 280,251" fill="none" stroke="#f0a04b" stroke-width="1.3"/>
 <text x="175.0" y="293.5" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Policy Document Store</text>
-<text x="175.0" y="310.5" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">original files</text>
+<text x="175.0" y="310.5" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">every version is kept</text>
 <rect x="390" y="240" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="495.0" y="278.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Parse &amp; Clean</text>
-<text x="495.0" y="295.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">removes personal data</text>
-<text x="495.0" y="312.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">flags hidden commands</text>
+<text x="495.0" y="295.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">reads the dates</text>
+<text x="495.0" y="312.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">stops hidden commands</text>
 <rect x="710" y="240" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="815.0" y="278.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Chunk &amp; Tag</text>
 <text x="815.0" y="295.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">one clause per chunk</text>
 <text x="815.0" y="312.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">version, language, dates</text>
 <rect x="1030" y="240" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1135.0" y="278.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Embedding and Re-rank</text>
-<text x="1135.0" y="295.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">one pinned model</text>
-<text x="1135.0" y="312.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">chat goes first</text>
+<text x="1135.0" y="295.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">only new clauses</text>
+<text x="1135.0" y="312.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">one pinned model</text>
 <rect x="1350" y="240" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1455.0" y="278.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Quality Gate</text>
 <text x="1455.0" y="295.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">test questions pass?</text>
@@ -249,7 +249,7 @@
 <text x="1045.0" y="632.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">last 4 turns</text>
 <rect x="1240" y="560" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1345.0" y="598.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Intent Router</text>
-<text x="1345.0" y="615.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">small talk: fixed reply</text>
+<text x="1345.0" y="615.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">off-topic: fixed reply</text>
 <text x="1345.0" y="632.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">unclear: ask back</text>
 <rect x="1540" y="560" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1645.0" y="598.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Query Rewriter</text>
@@ -268,19 +268,19 @@
 <text x="1345.0" y="803.5" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">read-only, own orders</text>
 <rect x="940" y="930" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1045.0" y="968.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Output Guard</text>
-<text x="1045.0" y="985.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">sources, private data</text>
-<text x="1045.0" y="1002.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">no refund promises</text>
+<text x="1045.0" y="985.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">sources, dates, days</text>
+<text x="1045.0" y="1002.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">private data, promises</text>
 <rect x="1240" y="930" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1345.0" y="976.5" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">LLM Gateway</text>
 <text x="1345.0" y="993.5" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">mask, route, fail over</text>
 <rect x="1540" y="930" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1645.0" y="968.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Prompt Assembler</text>
-<text x="1645.0" y="985.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">rules, clauses, facts</text>
+<text x="1645.0" y="985.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">rules, clauses, last day</text>
 <text x="1645.0" y="1002.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">3,850-token budget</text>
 <rect x="1840" y="930" width="210" height="100" rx="2" fill="#33261a" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray=""/>
 <text x="1945.0" y="968.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Re-ranker</text>
-<text x="1945.0" y="985.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">reads question and</text>
-<text x="1945.0" y="1002.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">clause together</text>
+<text x="1945.0" y="985.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">cross-encoder</text>
+<text x="1945.0" y="1002.0" fill="#a3a9b3" font-size="12.5" font-weight="normal" text-anchor="middle">drops low scores</text>
 <rect x="640" y="1090" width="210" height="70" rx="22" fill="#2c3038" stroke="#e8eaed" stroke-width="1.3" stroke-dasharray=""/>
 <text x="745.0" y="1130.0" fill="#e8eaed" font-size="14.5" font-weight="bold" text-anchor="middle">Support Agent</text>
 <rect x="1240" y="1095" width="210" height="70" rx="2" fill="#1b1d21" stroke="#f0a04b" stroke-width="1.3" stroke-dasharray="6 4"/>
@@ -326,7 +326,7 @@
 <text x="930" y="824.5" fill="#e8eaed" font-size="12.5" text-anchor="middle">save</text>
 <rect x="634.9" y="971.0" width="110.2" height="18" fill="#1b1d21"/>
 <text x="690" y="984.5" fill="#e8eaed" font-size="12.5" text-anchor="middle">checked answer</text>
-<rect x="902.2" y="1116.0" width="95.6" height="18" fill="#1b1d21"/>
-<text x="950" y="1129.5" fill="#e8eaed" font-size="12.5" text-anchor="middle">failed twice</text>
-<text x="40" y="1255" fill="#a3a9b3" font-size="13.5">No relevant clause: say so and offer a person.   No model available: show the policy text itself.   Qdrant down: small talk and order status still work.</text>
+<rect x="883.95" y="1116.0" width="132.1" height="18" fill="#1b1d21"/>
+<text x="950" y="1129.5" fill="#e8eaed" font-size="12.5" text-anchor="middle">asks for a person</text>
+<text x="40" y="1255" fill="#a3a9b3" font-size="13.5">No clause above the minimum score: say so.   Draft rejected: one retry with the reason, then the policy text itself.   No model: the policy text.   Qdrant down: orders still work.</text>
 </svg>
