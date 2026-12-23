@@ -14,7 +14,7 @@ Sanad is an AI platform for a fictional Saudi online store. It answers return qu
 
 ## Repository structure
 - `capstone/`: the architecture document, slides and demo video
-- `diagrams/`: architecture diagrams and source files
+- `diagrams/`: C1, C2 Deployment and C3 Dual Path, plus [more views and six sequence diagrams](diagrams/README.md), all with source files
 - `docs/`: sections [A](docs/a-framing.md), [B](docs/b-architecture.md), [C](docs/c-data-and-capacity.md), [D](docs/d-security-and-evals.md) and [E](docs/e-agent-hooks.md) of the document, as text
 - `adr/`: Architecture Decision Records
 - `poc/`: link to the code and how to run it
