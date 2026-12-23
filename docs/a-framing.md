@@ -1,7 +1,7 @@
 # A. Framing, governance and decisions
 
 ## The business problem
-A Saudi online store answers return and refund questions by hand, in Arabic and English. It shows every customer the same home page and sends everyone the same campaigns. Sanad (سند, "support") fixes these three things.
+A Saudi online store answers return questions by hand, in Arabic and English. Everyone sees the same home page and gets the same campaigns. Sanad (سند, "support") fixes these three things.
 
 | Goal | Today | Target |
 |---|---|---|
@@ -10,11 +10,9 @@ A Saudi online store answers return and refund questions by hand, in Arabic and 
 
 **Not a goal:** fewer refunds. Sanad explains the policy. A person decides, and Commerce Core pays.
 
-The store is fictional. We confirm these assumptions with the business: 50 users at once, 100 in Ramadan and sales, and 300,000 chat turns a month.
+The store is fictional. Assumptions to confirm: 50 users at once, 100 in Ramadan and sales, 300,000 chat turns a month.
 
-## What matters most
-When two conflict, the higher one wins.
-
+## What matters most, in order
 | Rank | Requirement | Target |
 |---|---|---|
 | 1 | Privacy | No customer ever sees another customer's data |
@@ -42,9 +40,11 @@ When two conflict, the higher one wins.
 | [6](../adr/0006-check-before-showing.md) | Check the full answer before showing it | No word-by-word display |
 | [7](../adr/0007-separate-serving-and-analytics.md) | Separate serving from analytics; two-tower model | Data must be copied between them |
 | [8](../adr/0008-agents-propose-people-approve.md) | Agents propose, people approve | Slower than full automation |
+| [9](../adr/0009-our-records-decide-the-policy.md) | Our order record decides the policy, in code | Customers must give an order number |
+| [10](../adr/0010-no-release-without-the-same-tests.md) | No version goes live without passing the same tests | Slower releases |
 
 ## Review board and PDPL checklist
-Saudi Personal Data Protection Law (PDPL). This is a design checklist, not legal advice.
+Saudi Personal Data Protection Law (PDPL). A design checklist, not legal advice. Every row closes before launch.
 
 | Item | What we do | Owner |
 |---|---|---|
@@ -57,4 +57,3 @@ Saudi Personal Data Protection Law (PDPL). This is a design checklist, not legal
 | Least data | Personal data is masked before any model sees it | Engineering |
 | Security tests | Every attack case in section D passes | Security |
 
-Every row must be closed before launch.

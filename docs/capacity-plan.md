@@ -31,7 +31,7 @@ That leaves 910 ms spare. Adding up P95 values is cautious, because every step i
 ## 3. Services
 Each pod starts from the course's sizes: 1 CPU and 2 GiB requested, limits of 2 CPU and 4 GiB.
 
-| Service | Pods | Grows when | Why this signal |
+| Service | Always warm, and hard limit | Grows when | Why this signal |
 |---|---|---|---|
 | Assistant Service | 2 to 8 | Over 14 chats in progress per pod | It mostly waits for models, so its CPU looks idle when it is full |
 | Embedding and Re-rank | 1 to 3 GPUs | Queue wait over 100 ms | 5 questions/s × 20 clauses = 100 pairs/s |
@@ -42,13 +42,30 @@ Each pod starts from the course's sizes: 1 CPU and 2 GiB requested, limits of 2 
 | PostgreSQL, Qdrant, Redis | Fixed | Alarm at 70% of disk or memory | Moving data around during a peak makes things worse |
 
 **Rules for all of them**
+- Two copies stay warm for everything a customer waits for. With one, a crash means waiting for a new pod. The search models keep one GPU warm, because search still works without them.
+- Work that nobody waits for starts from zero.
 - Aim for 70% load, plus one spare pod.
 - Grow immediately, but wait 5 minutes before shrinking.
 - Warn at 80%, raise an urgent alarm at 85%.
 - **Before a known sale, scale first.** The Assistant Service goes to 4 pods and our own GPUs are warmed up.
-- Cap every maximum, so a fault or an attack can't run up the bill.
+- Every part has a hard limit, so a fault or an attack can't run up the bill. Per-customer rate limits stop most of it earlier. Only a person can raise a hard limit.
 
-## 4. GPUs for the fallback model
+## 4. Copies and backups
+Copies sit in different zones of the Dammam region, so data never leaves Saudi Arabia.
+
+| Store | Copies | If one is lost | If all are lost |
+|---|---|---|---|
+| PostgreSQL: chats, drafts, approvals | Primary and standby, each write waits for both | The standby takes over, nothing is lost | Restore from backup: at most 5 minutes of data |
+| Qdrant: policies, products | 2 of each part | The other copy answers | Rebuild from the policy documents and MLflow |
+| Kafka: events | 3 of each event | Events keep flowing | Events not yet in ClickHouse are lost |
+| Redis: ready results | Primary and standby | The standby takes over | The next Airflow run fills it; until then, best sellers |
+| ClickHouse: history | 1, with a daily backup | Reports and training wait, customers notice nothing | Restore, then replay 7 days from Kafka |
+
+ClickHouse has one copy on purpose. No customer page reads it, so a second server would cost more than the wait it saves.
+
+We practice a restore every three months. A backup that was never restored is only a hope.
+
+## 5. GPUs for the fallback model
 Groq serves gpt-oss-120b. If Groq fails, we run the same model on our own GPUs, so answers keep the same quality. In Dammam, Google offers only L4 cards with 24 GB each ([zone list](https://docs.cloud.google.com/compute/docs/regions-zones/gpu-regions-zones)), so one node has four.
 
 **Memory.** Weights 61 GB, plus 0.32 GB of KV cache per answer, plus 15%.
@@ -74,7 +91,7 @@ At 70% load, one node carries 0.7 answers/s. That is 28% of usual busy-time dema
 - Everyone else sees the policy text itself and can ask for a person.
 - Fallback answers are limited to 250 tokens.
 
-## 5. Cost
+## 6. Cost
 | Option | Cost |
 |---|---|
 | Groq, 300,000 turns | $549 a month |
@@ -85,7 +102,7 @@ Running our own GPUs all the time only pays off above about 2 million turns a mo
 
 Groq prices are $0.33 in and $0.71 out per million tokens. The GPU price of $5 an hour per node is an assumption. We need a Dammam quote.
 
-## 6. Prove it before launch
+## 7. Prove it before launch
 1. Copy production: same network, security and sizes.
 2. Load it with 50 users, then 100, then until it breaks.
 3. Stop Groq in the middle of the 100-user test.
