@@ -1,1 +1,0 @@
-"""Customer assistant service."""
